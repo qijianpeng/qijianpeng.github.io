@@ -148,39 +148,56 @@
     <!-- Journal/Book title and date -->
     {% assign proceedings = 'inproceedings,incollection' | split: ',' %}
     {% assign thesis = 'thesis,mastersthesis,phdthesis' | split: ',' %}
-    {% if entry.type == 'article' %}
+    {% if entry.journal %}
       {% capture entrytype %}<em>{{entry.journal}}</em>{% endcapture %}
     {% elsif proceedings contains entry.type %}
-      {% capture entrytype %}<em>In {{entry.booktitle}}</em> {% endcapture %}
+      {% capture entrytype %}<em>In {{entry.booktitle}}</em>{% endcapture %}
     {% elsif thesis contains entry.type %}
       {% capture entrytype %}<em>{{entry.school}}</em> {% endcapture %}
     {% else %}
       {% capture entrytype %}{% endcapture %}
     {% endif %}
-    {% if entry.month %}
-      {% capture entrymonth %}{{ " " }}{{ entry.month | capitalize }}{% endcapture %}
-    {% endif %}
-    {% if entry.year %}
-      {% capture entryyear %}{{ " " }}{{entry.year}}{% endcapture %}
-    {% endif %}
+    {% capture entrydate %}{% if entry.month %}{{ entry.month | capitalize }} {% endif %}{{ entry.year }}{% endcapture %}
+    {% assign publication_date = entry.issue_date | default: entrydate %}
     {% if entry.location %}
       {% capture entrytype %}{{entrytype}}{{ ", " }}{{entry.location}}{% endcapture %}
     {% endif -%}
-    {% if entry.additional_info %}
-      {% capture entrytype %}{{entrytype}}{{entry.additional_info | markdownify | remove: '<p>' | remove: '</p>' }}{% endcapture %}
-    {% endif %}
     {% capture hook_exists %}{% file_exists _includes/hook/bib.liquid %}{% endcapture %}
     {% if hook_exists == 'true' %}
       {% include hook/bib.liquid %}
     {% endif %}
     {% assign entrytype_text = entrytype | strip_html | strip %}
-    {% capture periodical %}{{ entrytype }}{% if entrytype_text != "" and entryyear != "" %}, {% endif %}{{ entrymonth }}{{ entryyear }}{% endcapture %}
+    {% capture periodical %}{{ entrytype }}{% if entrytype_text != "" and publication_date != "" %}, {% endif %}{{ publication_date }}{% endcapture %}
     <div class="periodical">
-      {{ periodical | strip }}
+      {{ periodical | strip }}{%- if entry.additional_info %}{{ entry.additional_info | markdownify | remove: '<p>' | remove: '</p>' }}{% endif %}
     </div>
-    <div class="periodical">
-      {{ entry.note | strip }}
-    </div>
+    {% assign pdf_url = entry.pdf %}
+    {% if pdf_url %}
+      {% unless pdf_url contains '://' %}
+        {% assign pdf_url = pdf_url | prepend: '/assets/pdf/' | relative_url %}
+      {% endunless %}
+    {% endif %}
+    {% if entry.type == 'article' or proceedings contains entry.type %}
+      {% assign issue = entry.number | default: entry.issue %}
+      {% capture details -%}
+        {%- if entry.series %}, {{ entry.series }}{% endif -%}
+        {%- if entry.volume and entry.volume != empty %}, Vol. {{ entry.volume }}{% endif -%}
+        {%- if issue and issue != empty %}, No. {{ issue }}{% endif -%}
+        {%- if entry.articleno %}, Article {{ entry.articleno }}{% endif -%}
+        {%- if entry.pages and entry.pages != empty and entry.pages != entry.articleno -%}
+          , pp. {{ entry.pages | replace: '--', '–' | replace: '-', '–' }}
+        {%- elsif entry.numpages %}, {{ entry.numpages }} pages{% endif -%}
+      {%- endcapture %}
+      {% assign details = details | remove_first: ', ' %}
+      {% if details != empty %}
+        {% assign details_url = entry.url %}
+        {% if pdf_url %}{% assign details_url = pdf_url | split: '#' | first | append: '#page=1' %}{% endif %}
+        <div class="periodical">
+          {% if details_url %}<a href="{{ details_url | escape }}">{{ details }}</a>{% else %}{{ details }}{% endif %}
+        </div>
+      {% endif %}
+    {% endif %}
+    {% if entry.note %}<div class="periodical">{{ entry.note | strip }}</div>{% endif %}
 
     <!-- Links/Buttons -->
     <div class="links">
@@ -205,12 +222,8 @@
           <a href="{{ entry.html | prepend: '/assets/html/' | relative_url }}" class="btn btn-sm z-depth-0" role="button">HTML</a>
         {% endif %}
       {% endif %}
-      {% if entry.pdf %}
-        {% if entry.pdf contains '://' %}
-          <a href="{{ entry.pdf }}" class="btn btn-sm z-depth-0" role="button">PDF</a>
-        {% else %}
-          <a href="{{ entry.pdf | prepend: '/assets/pdf/' | relative_url }}" class="btn btn-sm z-depth-0" role="button">PDF</a>
-        {% endif %}
+      {% if pdf_url %}
+        <a href="{{ pdf_url | escape }}" class="btn btn-sm z-depth-0" role="button">PDF</a>
       {% endif %}
       {% if entry.supp %}
         {% if entry.supp contains '://' %}
