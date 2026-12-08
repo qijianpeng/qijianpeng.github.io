@@ -26,118 +26,87 @@
 
     // add the home and posts menu items
     ninja.data = [
-      {%- for page in site.pages -%}
-        {%- if page.permalink == '/' -%}{%- assign about_title = page.title -%}{%- endif -%}
-      {%- endfor -%}
+      {% assign home_url = '/' | localized_url %}
+      {% assign home_page = site.pages | where: 'permalink', home_url | first %}
       {
-        id: "nav-{{ about_title | slugify | default: 'home' }}",
-        title: "{{ about_title }}",
+        id: "nav-home",
+        title: {{ home_page.title | jsonify }},
         section: "Navigation",
-        handler: () => {
-          window.location.href = "{{ '/' | relative_url }}";
-        },
+        handler: () => { window.location.href = {{ home_url | relative_url | jsonify }}; },
       },
-      {%- assign sorted_pages = site.pages | sort: "nav_order" -%}
-      {%- for p in sorted_pages -%}
-        {%- if p.nav and p.autogen == null -%}
-          {%- if p.dropdown -%}
-            {%- for child in p.children -%}
-              {%- unless child.title == 'divider' -%}
+      {% assign sorted_pages = site.pages | sort: "nav_order" %}
+      {% for p in sorted_pages %}
+        {% if p.nav and p.autogen == null %}
+          {% if p.dropdown %}
+            {% for child in p.children %}
+              {% unless child.title == 'divider' %}
                 {
-                  {%- assign title = child.title | escape -%}
-                  {%- if child.permalink contains "/blog/" -%}{%- assign url = "/blog/" -%} {%- else -%}{%- assign url = child.url -%}{%- endif -%}
-                  id: "dropdown-{{ title | slugify | default: forloop.index }}",
-                  title: "{{ title }}",
-                  description: "{{ child.description | strip_html | strip_newlines | escape }}",
+                  id: "dropdown-{{ forloop.index }}",
+                  title: {{ child | localized_field: 'title' | jsonify }},
+                  description: {{ child | localized_field: 'description' | strip_html | escape | jsonify }},
                   section: "Dropdown",
-                  handler: () => {
-                    window.location.href = "{{ url | relative_url }}";
-                  },
+                  handler: () => { window.location.href = {{ child.permalink | localized_url | relative_url | jsonify }}; },
                 },
-              {%- endunless -%}
-            {%- endfor -%}
-
-          {%- else -%}
-            {
-              {%- assign title = p.title | escape -%}
-              {%- if p.permalink contains "/blog/" -%}{%- assign url = "/blog/" -%} {%- else -%}{%- assign url = p.url -%}{%- endif -%}
-              id: "nav-{{ title | slugify | default: forloop.index }}",
-              title: "{{ title }}",
-              description: "{{ p.description | strip_html | strip_newlines | escape }}",
-              section: "Navigation",
-              handler: () => {
-                window.location.href = "{{ url | relative_url }}";
-              },
-            },
-          {%- endif -%}
-        {%- endif -%}
-      {%- endfor -%}
-      {%- for post in site.posts -%}
-        {
-          {%- assign title = post.title | escape -%}
-          id: "post-{{ title | slugify | default: forloop.index }}",
-          {% if post.redirect == blank %}
-            title: "{{ title }}",
-          {% elsif post.redirect contains '://' %}
-            // TODO: fix the svg icon position for external posts
-            title: '{{ title }} <svg width="1.2rem" height="1.2rem" top=".5rem" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none" fill-rule="evenodd" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+              {% endunless %}
+            {% endfor %}
           {% else %}
-            title: "{{ title }}",
+            {
+              id: "nav-{{ p.url | slugify }}",
+              title: {{ p | localized_field: 'title' | jsonify }},
+              description: {{ p | localized_field: 'description' | strip_html | jsonify }},
+              section: "Navigation",
+              handler: () => { window.location.href = {{ p.url | localized_url | relative_url | jsonify }}; },
+            },
           {% endif %}
-          description: "{{ post.description | strip_html | strip_newlines | escape }}",
+        {% endif %}
+      {% endfor %}
+      {% for post in site.posts %}
+        {
+          id: "post-{{ forloop.index }}",
+          title: {{ post | localized_field: 'title' | escape | jsonify }}{% if post.redirect contains '://' %} + ' <svg width="1.2rem" height="1.2rem" viewBox="0 0 40 40" aria-hidden="true"><path d="M17 13.5v6H5v-12h6m3-3h6v6m0-6-9 9" class="icon_svg-stroke" stroke="#999" stroke-width="1.5" fill="none"></path></svg>'{% endif %},
+          description: {{ post | localized_field: 'description' | strip_html | escape | jsonify }},
           section: "Posts",
           handler: () => {
-            {% if post.redirect == blank %}
-              window.location.href = "{{ post.url | relative_url }}";
-            {% elsif post.redirect contains '://' %}
-              window.open("{{ post.redirect }}", "_blank");
+            {% if post.redirect contains '://' %}
+              window.open({{ post.redirect | jsonify }}, "_blank");
             {% else %}
-              window.location.href = "{{ post.redirect | relative_url }}";
+              window.location.href = {{ post.redirect | default: post.url | localized_url | relative_url | jsonify }};
             {% endif %}
           },
         },
-      {%- endfor -%}
-      {%- assign news = site.news | reverse -%}
-      {%- for item in news -%}
+      {% endfor %}
+      {% assign news = site.news | reverse %}
+      {% for item in news %}
+        {% if page.lang == 'en-US' and item.en.title %}
+          {% assign title = item.en.title %}
+        {% elsif item.inline %}
+          {% assign title = item.content | remove: '<p>' | remove: '</p>' | strip | escape %}
+        {% else %}
+          {% assign title = item.title | escape %}
+        {% endif %}
         {
-          {%- if item.inline -%}
-            {%- assign title = item.content | remove: '<p>' | remove: '</p>' | escape | strip -%}
-          {%- else -%}
-            {%- assign title = item.title | escape -%}
-          {%- endif -%}
-          id: "news-{{ title | slugify | default: forloop.index }}",
-          title: '{{ title | emojify }}',
-          description: "{{ item.description | strip_html | strip_newlines | escape }}",
+          id: "news-{{ forloop.index }}",
+          title: {{ title | emojify | jsonify }},
+          description: {{ item | localized_field: 'description' | strip_html | escape | jsonify }},
           section: "News",
-          {%- unless item.inline -%}
-            handler: () => {
-              window.location.href = "{{ item.url | relative_url }}";
-            },
-          {%- endunless -%}
+          {% if page.lang == 'en-US' or item.inline != true %}
+            handler: () => { window.location.href = {{ item.url | localized_url | relative_url | jsonify }}; },
+          {% endif %}
         },
-      {%- endfor -%}
-      {%- for collection in site.collections -%}
-        {%- if collection.label != 'news' and collection.label != 'posts' -%}
-          {%- for item in collection.docs -%}
+      {% endfor %}
+      {% for collection in site.collections %}
+        {% unless collection.label == 'news' or collection.label == 'posts' %}
+          {% for item in collection.docs %}
             {
-              {%- if item.inline -%}
-                {%- assign title = item.content | remove: '<p>' | remove: '</p>' | escape | strip -%}
-              {%- else -%}
-                {%- assign title = item.title | escape -%}
-              {%- endif -%}
-              id: "{{ collection.label }}-{{ title | slugify | default: forloop.index }}",
-              title: '{{ title | emojify }}',
-              description: "{{ item.description | strip_html | strip_newlines | escape }}",
+              id: "{{ collection.label }}-{{ forloop.index }}",
+              title: {{ item | localized_field: 'title' | escape | jsonify }},
+              description: {{ item | localized_field: 'description' | strip_html | escape | jsonify }},
               section: "{{ collection.label | capitalize }}",
-              {%- unless item.inline -%}
-                handler: () => {
-                  window.location.href = "{{ item.url | relative_url }}";
-                },
-              {%- endunless -%}
+              handler: () => { window.location.href = {{ item.url | localized_url | relative_url | jsonify }}; },
             },
-          {%- endfor -%}
-        {%- endif -%}
-      {%- endfor -%}
+          {% endfor %}
+        {% endunless %}
+      {% endfor %}
       {%- if site.socials_in_search -%}
         {%- if site.email -%}
           {

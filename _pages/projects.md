@@ -1,6 +1,9 @@
 ---
 layout: page
 title: 项目
+en:
+  title: Projects
+  description: Research projects I lead or contribute to.
 permalink: /projects/
 description: 主持、参与项目。
 nav: true
@@ -15,7 +18,7 @@ horizontal: false
   <!-- Display categorized projects -->
   {% for category in page.display_categories %}
   <a id="{{ category }}" href=".#{{ category }}">
-    <h2 class="category">{{ category }}</h2>
+    <h2 class="category">{% if page.lang == 'en-US' %}{% if category == 'PI' %}Principal Investigator{% elsif category == 'participant' %}Collaborator{% else %}{{ category }}{% endif %}{% else %}{{ category }}{% endif %}</h2>
   </a>
   {% assign categorized_projects = site.projects | where: "category", category %}
   {% assign sorted_projects = categorized_projects | sort: "importance" %}

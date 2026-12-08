@@ -1,10 +1,14 @@
 <header>
   <!-- Nav Bar -->
-  <nav id="navbar" class="navbar navbar-light navbar-expand-sm {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}" role="navigation">
+  <nav id="navbar" class="navbar navbar-light navbar-expand-md {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}" role="navigation">
     <div class="container">
-      {% if page.permalink != '/' %}
-        <a class="navbar-brand title font-weight-lighter" href="{{ site.baseurl }}/">
-          {% if site.title == 'blank' %}
+      {% assign home_url = '/' | localized_url %}
+      {% assign home_page = site.pages | where: 'permalink', home_url | first %}
+      {% if page.url != home_url %}
+        <a class="navbar-brand title font-weight-lighter" href="{{ home_url | relative_url }}">
+          {% if page.lang == 'en-US' %}
+            {{- site.english_name -}}
+          {% elsif site.title == 'blank' %}
             {% if site.first_name %}
               <span class="font-weight-bold">
                 {{- site.first_name -}}
@@ -24,9 +28,19 @@
         <!-- Social Icons -->
         <div class="navbar-brand social">{% include social.liquid %}</div>
       {% endif %}
+      {% if page.alternate_url %}
+        {% if page.lang == 'en-US' %}
+          {% assign switch_lang = 'zh-CN' %}
+          {% assign switch_label = '中文' %}
+        {% else %}
+          {% assign switch_lang = 'en-US' %}
+          {% assign switch_label = 'English' %}
+        {% endif %}
+        <a class="nav-link language-switch ml-auto ml-md-2 order-md-last" href="{{ page.alternate_url | relative_url }}" lang="{{ switch_lang }}" hreflang="{{ switch_lang }}">{{ switch_label }}</a>
+      {% endif %}
       <!-- Navbar Toggle -->
       <button
-        class="navbar-toggler collapsed ml-auto"
+        class="navbar-toggler collapsed {% if page.alternate_url %}ml-2{% else %}ml-auto{% endif %}"
         type="button"
         data-toggle="collapse"
         data-target="#navbarNav"
@@ -42,15 +56,11 @@
 
       <div class="collapse navbar-collapse text-right" id="navbarNav">
         <ul class="navbar-nav ml-auto flex-nowrap">
-          {% for page in site.pages %}
-            {% if page.permalink == '/' %} {% assign about_title = page.title %} {% endif %}
-          {% endfor %}
-
           <!-- About -->
-          <li class="nav-item {% if page.permalink == '/' %}active{% endif %}">
-            <a class="nav-link" href="{{ '/' | relative_url }}">
-              {{- about_title }}
-              {% if page.permalink == '/' %}
+          <li class="nav-item {% if page.url == home_url %}active{% endif %}">
+            <a class="nav-link" href="{{ home_url | relative_url }}">
+              {{- home_page.title }}
+              {% if page.url == home_url %}
                 <span class="sr-only">(current)</span>
               {% endif %}
             </a>
@@ -63,7 +73,8 @@
               {% if p.dropdown %}
                 {% assign has_active_child = false %}
                 {% for child in p.children %}
-                  {% if page.title == child.title %}
+                  {% assign child_url = child.permalink | localized_url %}
+                  {% if page.url == child_url %}
                     {% assign has_active_child = true %}
                   {% endif %}
                 {% endfor %}
@@ -77,7 +88,7 @@
                     aria-haspopup="true"
                     aria-expanded="false"
                   >
-                    {{- p.title }}
+                    {{- p | localized_field: 'title' }}
                     {% if page.title == p.title or has_active_child %}
                       <span class="sr-only">(current)</span>
                     {% endif %}
@@ -87,20 +98,21 @@
                       {% if child.title == 'divider' %}
                         <div class="dropdown-divider"></div>
                       {% else %}
-                        <a class="dropdown-item {% if page.title == child.title %}active{% endif %}" href="{{ child.permalink | relative_url }}">
-                          {{- child.title -}}
+                        {% assign child_url = child.permalink | localized_url %}
+                        <a class="dropdown-item {% if page.url == child_url %}active{% endif %}" href="{{ child_url | relative_url }}">
+                          {{- child | localized_field: 'title' -}}
                         </a>
                       {% endif %}
                     {% endfor %}
                   </div>
                 </li>
               {% else %}
-                {% assign parent_link = p.permalink | remove: 'index.html' %}
+                {% assign parent_link = p.permalink | remove: 'index.html' | localized_url %}
                 <li class="nav-item {% if page.url contains parent_link %}active{% endif %}">
-                  {% if p.permalink contains '/blog/' %}{% assign url = '/blog/' %} {% else %}{% assign url = p.url %}{% endif %}
+                  {% assign url = parent_link %}
                   <a class="nav-link" href="{{ url | relative_url }}">
-                    {{- p.title }}
-                    {% if page.url contains p.url %}
+                    {{- p | localized_field: 'title' }}
+                    {% if page.url contains parent_link %}
                       <span class="sr-only">(current)</span>
                     {% endif %}
                   </a>

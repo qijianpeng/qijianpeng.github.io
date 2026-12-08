@@ -124,6 +124,8 @@ test('Shared state restores filters and comparison; malformed and obsolete value
   assert.deepEqual(readState(legacy, sample), { ...state, includeUnknown: false });
   assert.deepEqual(readState('?state=%7Bbad&lang=zh', sample), { ...emptyState(), lang: 'zh' });
   assert.deepEqual(readState('?state=null'), emptyState());
+  assert.equal(readState('', sample, 'zh').lang, 'zh');
+  assert.equal(readState('?lang=en', sample, 'zh').lang, 'en');
   const cleaned = normalizeState({ compare: ['D', 'A', 'A', 'missing'], facets: { language: ['Imaginary'], nonexistent: ['A'] } }, sample);
   assert.deepEqual(cleaned.compare, ['A']); assert.deepEqual(cleaned.facets, {});
 });

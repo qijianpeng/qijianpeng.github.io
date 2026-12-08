@@ -3,13 +3,14 @@ layout: default
 permalink: /repositories/edge-computing/
 title: Edge Computing Tool Explorer
 description: Find and compare edge computing tools using documented capabilities and research needs.
-lang: en
+en:
+  title: Edge Computing Tool Explorer
 edge_explorer: true
 nav: false
 ---
 {% assign explorer_release = site.time | date: '%s' %}
 <div id="edge-explorer" class="edge-explorer" data-catalog="{{ '/assets/data/edge-tools.json' | relative_url }}?v={{ explorer_release }}">
-  <div class="ee-topline"><a href="{{ '/repositories/' | relative_url }}">← <span data-i18n="repositories">Repositories</span></a><div class="ee-languages" aria-label="Language"><button id="ee-lang-en" type="button" data-lang="en" aria-pressed="true">EN</button><button id="ee-lang-zh" type="button" data-lang="zh" aria-pressed="false">中文</button></div></div>
+  <div class="ee-topline"><a href="{{ '/repositories/' | localized_url | relative_url }}">← <span data-i18n="repositories">Repositories</span></a></div>
   <header class="ee-header">
     <p class="ee-eyebrow">AWESOME EDGE COMPUTING <span>/</span> <span data-i18n="explorer">TOOL EXPLORER</span></p>
     <h1 data-i18n="title">Find the tools for<br>your next edge experiment.</h1>

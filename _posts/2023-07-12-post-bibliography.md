@@ -19,4 +19,5 @@ sed do eiusmod tempor.
 Lorem ipsum dolor sit amet, consectetur adipisicing.
 {% endquote %}
 
-If you would like something more academic, check the [distill style post]({% post_url 2018-12-22-distill %}).
+{% capture distill_url %}{% post_url 2018-12-22-distill %}{% endcapture %}
+If you would like something more academic, check the [distill style post]({{ distill_url | remove_first: site.baseurl | localized_url | relative_url }}).

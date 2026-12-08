@@ -3,6 +3,7 @@
 # -----------------------------------------------------------------------------
 
 title: 齐建鹏 # the website title (if blank, full name will be used instead)
+english_name: Jianpeng Qi
 first_name: 建鹏
 middle_name: 
 last_name: 齐
@@ -13,7 +14,7 @@ footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
 keywords: Edge Computing, Networking, Intelligence # add your own keywords or leave empty
-lang: cn # the language of your site (for example: en, fr, cn, ru, etc.)
+lang: zh-CN
 icon: prof_pic.jpg # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
 
 url: https://qijianpeng.github.io # the base hostname & protocol for your site

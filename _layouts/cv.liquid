@@ -12,8 +12,7 @@ layout: default
             target="_blank"
             rel="noopener noreferrer"
             class="float-right"
-            ><i class="fa-solid fa-file-pdf"></i
-          ></a>
+            ><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>{% if page.lang == 'en-US' %} <small>PDF in Chinese</small>{% else %}<span class="sr-only">下载中文简历 PDF</span>{% endif %}</a>
         {% endif %}
       </h1>
       {% if page.description %}
@@ -58,8 +57,7 @@ layout: default
             target="_blank"
             rel="noopener noreferrer"
             class="float-right"
-            ><i class="fa-solid fa-file-pdf"></i
-          ></a>
+            ><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>{% if page.lang == 'en-US' %} <small>PDF in Chinese</small>{% else %}<span class="sr-only">下载中文简历 PDF</span>{% endif %}</a>
         {% endif %}
       </h1>
       {% if page.description %}
@@ -69,7 +67,9 @@ layout: default
 
     <article>
       <div class="cv">
-        {% for data in site.data.resume %}
+        {% assign resume = site.data.resume %}
+        {% if page.lang == 'en-US' %}{% assign resume = resume | translate_values: site.data.en.resume %}{% endif %}
+        {% for data in resume %}
           {% if site.jsonresume and site.jsonresume.size > 0 %}
             {% unless site.jsonresume contains data[0] %}
               {% continue %}

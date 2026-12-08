@@ -14,7 +14,16 @@ const h = (tag, attrs = {}, ...children) => {
   for (const child of children.flat(Infinity)) if (child !== null && child !== undefined) element.append(child instanceof Node ? child : document.createTextNode(String(child)));
   return element;
 };
-let data, state = readState(location.search), visibleLimit = 24, comparisonOpen = state.compare.length > 0;
+const pageLang = document.documentElement.lang === 'en-US' ? 'en' : 'zh';
+const languageSwitch = document.querySelector('#navbar .language-switch');
+let data, state = readState(location.search, undefined, pageLang), visibleLimit = 24, comparisonOpen = state.compare.length > 0;
+// Older shared links stored the language in the query on a single page.
+if (state.lang !== pageLang && languageSwitch) {
+  const target = new URL(languageSwitch.href);
+  target.search = location.search;
+  target.hash = location.hash;
+  location.replace(target.href);
+}
 const openGroups = new Set(['paradigm', 'engine', ...(state.facets.protocol?.length || state.networkMode !== 'all' || !state.includeHistorical ? ['protocol'] : [])]);
 const t = key => ui[state.lang][key] || key;
 const localized = value => typeof value === 'object' && value !== null ? value[state.lang] || value.en || '' : value || '';
@@ -32,9 +41,8 @@ function sourceLink(tool, id) {
   return result;
 }
 function translateShell() {
-  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
   root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-  root.querySelectorAll('[data-lang]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.lang === state.lang)));
+  if (languageSwitch) languageSwitch.search = writeState({ ...state, lang: pageLang === 'en' ? 'zh' : 'en' });
   $('#ee-search').placeholder = t('placeholder');
   document.title = state.lang === 'zh' ? '边缘计算工具选型 | 齐建鹏' : 'Edge Computing Tool Explorer | Jianpeng Qi';
 }
@@ -236,7 +244,6 @@ root.addEventListener('change', event => {
 });
 root.addEventListener('click', async event => {
   const button = event.target.closest('button'); if (!button) return;
-  if (button.dataset.lang) { update({ ...state, lang: button.dataset.lang }); return; }
   if (button.id === 'ee-retry') { await load(); return; }
   if (!data) return;
   if (button.dataset.category) {
@@ -259,7 +266,7 @@ root.addEventListener('click', async event => {
 let typing = false;
 $('#ee-search').addEventListener('focus', () => { typing = false; });
 $('#ee-search').addEventListener('input', event => { if (data) { update({ ...state, q: event.target.value }, { replace: typing, searchOnly: true }); typing = true; } });
-window.addEventListener('popstate', () => { state = readState(location.search, data); visibleLimit = 24; comparisonOpen = state.compare.length > 0; typing = false; render(); });
+window.addEventListener('popstate', () => { state = readState(location.search, data, pageLang); visibleLimit = 24; comparisonOpen = state.compare.length > 0; typing = false; render(); });
 async function load() {
   translateShell(); $('#ee-load-error').hidden = true;
   try {
@@ -267,7 +274,7 @@ async function load() {
     if (!response.ok) throw new Error(`Catalog HTTP ${response.status}`);
     const incoming = await response.json();
     if (incoming.schemaVersion !== 1 || !Array.isArray(incoming.tools) || !incoming.tools.length) throw new Error('Unsupported catalog');
-    data = incoming; state = readState(location.search, data); comparisonOpen = state.compare.length > 0; render();
+    data = incoming; state = readState(location.search, data, pageLang); comparisonOpen = state.compare.length > 0; render();
   } catch (error) { console.error('Edge catalog:', error); $('#ee-load-error').hidden = false; $('#ee-count').textContent = t('loadError'); $('#ee-dataset-meta').textContent = t('loadError'); }
 }
 if (matchMedia('(max-width: 760px)').matches) $('#ee-filter-drawer').open = false;

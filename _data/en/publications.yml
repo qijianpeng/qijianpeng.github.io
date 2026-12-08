@@ -1,0 +1,60 @@
+# Display translations only. The original titles and names remain in BibTeX exports.
+entries:
+  edgeintelligence2023jfyz:
+    title: Survey of Collaborative Inference for Edge Intelligence
+    journal: Journal of Computer Research and Development
+    abstract: >-
+      As data volumes grow, cloud computing faces limits in latency, bandwidth, energy use, maintenance costs, and privacy. Edge intelligence moves computation closer to users and reduces the volume of data traveling over the network. Individual edge devices often have limited resources, which makes it attractive to distribute inference across devices. This survey finds that collaborative inference at the edge is still a growing field. It groups the research into algorithms and collaborative inference architectures, traces the development of their underlying techniques, and compares how they perform and where they apply in dynamic environments. It concludes with directions for further research on collaborative inference under changing conditions.
+  topnoutlier2019zdh:
+    title: A Fast Algorithm for Density-based Top-n Local Outlier Detection
+    journal: Acta Automatica Sinica
+    abstract: >-
+      The local outlier factor (LOF) can identify outliers in data with skewed distributions. This paper introduces MTLOF, an algorithm for finding the top n local outliers in large datasets. It combines an index with bounds at several levels. Four upper bounds approximate the actual LOF values and reduce the need to calculate them directly. The paper analyzes their computational cost. The first two bounds support pruning both across cells and within individual cells, including in dense regions. The other two prune individual objects and reuse intermediate calculations. The algorithm uses the partition and index to select initial candidates in sparse regions. These candidates tend to have higher LOF values, raising the initial pruning threshold so that more objects can be discarded early. Experiments on six real datasets assess efficiency and scalability and report speedups of up to 3.5 times over TOLF.
+  topnoutlier2019zdi:
+    title: Online Check-in Outlier Detection Method in Mobile Social Networks
+    journal: CAAI Transactions on Intelligent Systems
+    abstract: >-
+      The growing use of smartphones and tablets has made mobile social networks a major source of check-in data. This paper uses two models of user behavior to detect unusual check-ins online. H-Outlier compares a check-in with the user's location history. F-Outlier compares it with the user's circle of friends. The H-Opt algorithm reduces search time through a check-in state model and a more efficient neighbor search. F-Opt uses triggers to perform checks when needed. Tests on a real check-in dataset found that F-Opt reduced the detection error rate relative to H-Opt. Compared with LUE, F-Opt and H-Opt achieved average speedups of 2.34 and 2.45 times, respectively.
+  于彦伟2016时空轨迹大数据分布式蜂群模式挖掘算法:
+    title: Distributed Swarm Pattern Mining Algorithm in Big Spatio-Temporal Trajectory Data
+    journal: Computer Engineering & Science
+  于彦伟2016面向不确定移动对象的连续:
+    title: Continuous K-Nearest Neighbor Queries for Uncertain Moving Objects
+    journal: Pattern Recognition and Artificial Intelligence
+  王睿2023面向边缘智能的协同训练研究进展:
+    title: Survey of Edge–Edge Collaborative Training for Edge Intelligence
+    journal: Chinese Journal of Engineering
+  CN117520995B:
+    title: A Method and System for Detecting Anomalous Users on an Online Information Platform
+  CN108063731B:
+    title: A Data Distribution–Based Method for Load Balancing in Distributed Data Streams
+names:
+  王睿: Rui Wang
+  齐建鹏: Jianpeng Qi
+  陈亮: Liang Chen
+  杨龙: Long Yang
+  刘芳: Fang Liu
+  于彦伟: Yanwei Yu
+  曹磊: Lei Cao
+  赵金东: Jindong Zhao
+  赵冠哲: Guanzhe Zhao
+  刘兆伟: Zhaowei Liu
+  宋鹏: Peng Song
+  陆云辉: Yunhui Lu
+  张永刚: Yonggang Zhang
+  王岩: Yan Wang
+  尹朴: Pu Yin
+  孙叶桃: Yetao Sun
+  李倩: Qian Li
+  张易达: Yida Zhang
+  张梅奎: Meikui Zhang
+  陈怡辛: Yixin Chen
+  董军宇: Junyu Dong
+labels:
+  中科院一区Top: Chinese Academy of Sciences, Zone 1 (Top)
+  科技日报报道: Science and Technology Daily coverage
+  中国计算机学会推荐国际学术期刊-数据库/数据挖掘/内容检索A类: CCF A-ranked journal in databases, data mining, and information retrieval
+  中国计算机学会推荐国际学术会议-数据库/数据挖掘/内容检索A类: CCF A-ranked conference in databases, data mining, and content retrieval
+  中国计算机学会推荐国际学术会议-数据库/数据挖掘/内容检索B类: CCF B-ranked conference in databases, data mining, and content retrieval
+  中国计算机学会推荐国际学术期刊-计算机网络-A类: CCF A-ranked journal in computer networking
+  中国计算机学会推荐国际学术期刊-计算机网络-C类: CCF C-ranked journal in computer networking

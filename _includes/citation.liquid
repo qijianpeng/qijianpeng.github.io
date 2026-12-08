@@ -1,3 +1,12 @@
+{% if page.lang == 'en-US' %}
+  {% assign given_names = site.scholar.first_name | first %}
+  {% assign last_name = site.scholar.last_name | first %}
+  {% assign site_title = site.english_name %}
+{% else %}
+  {% capture given_names %}{{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif %}{% endcapture %}
+  {% assign last_name = site.last_name %}
+  {% assign site_title = site.title %}
+{% endif %}
 <br>
 <hr>
 <br>
@@ -5,7 +14,7 @@
 If you found this useful, please cite this as:
 
 {% capture citation_quote -%}
-> {{ site.last_name }}, {{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif %} ({{ page.date | date: "%b %Y" }}). {{ page.title }}. {% if site.title != 'blank' %}{{ site.title }}. {% endif %}{{ site.url }}.
+> {{ last_name }}, {{ given_names }} ({{ page.date | date: "%b %Y" }}). {{ page.title }}. {% if site_title != 'blank' %}{{ site_title }}. {% endif %}{{ site.url }}.
 {%- endcapture %}
 {{ citation_quote | markdownify }}
 
@@ -13,10 +22,10 @@ If you found this useful, please cite this as:
 
 {% capture citation_code -%}
 ```bibtex
-@article{ {{- site.last_name | downcase }}{{ page.date | date: "%Y" }}{{ page.title | slugify }},
+@article{ {{- last_name | downcase }}{{ page.date | date: "%Y" }}{{ page.title | slugify }},
   title   = { {{- page.title -}} },
-  author  = { {{- site.last_name }}, {{ site.first_name }}{% if site.middle_name %} {{ site.middle_name }}{% endif -%}},
-  {%- if site.title != 'blank' %}journal = { {{- site.title -}} },{% endif %}
+  author  = { {{- last_name }}, {{ given_names }}},
+  {%- if site_title != 'blank' %}journal = { {{- site_title -}} },{% endif %}
   year    = { {{- page.date | date: "%Y" -}} },
   month   = { {{- page.date | date: "%b" -}} },
   url     = { {{- site.url }}{{ page.url -}} }
