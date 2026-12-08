@@ -24,11 +24,11 @@ export function normalizeState(input = {}, data) {
   state.compare = unique((Array.isArray(input.compare) ? input.compare : []).filter(v => typeof v === 'string' && (!data || data.tools.some(t => t.id === v && t.comparable)))).slice(0, 4);
   return state;
 }
-export function readState(search, data) {
+export function readState(search, data, defaultLang = 'en') {
   const params = new URLSearchParams(search);
   let input = {};
   try { input = JSON.parse(params.get('state') || '{}') || {}; } catch { /* Invalid shared state falls back to the complete catalog. */ }
-  return normalizeState({ ...input, lang: params.get('lang') || input.lang }, data);
+  return normalizeState({ ...input, lang: params.get('lang') || input.lang || defaultLang }, data);
 }
 export function writeState(state) {
   const { lang, ...rest } = normalizeState(state);
