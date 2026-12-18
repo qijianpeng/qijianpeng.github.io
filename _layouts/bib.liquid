@@ -209,12 +209,17 @@
     {% if entry.note %}<div class="periodical">{{ entry.note | strip }}</div>{% endif %}
 
     <!-- Links/Buttons -->
+    {% assign award_fields = 'award,additional_award' | split: ',' %}
     <div class="links">
-      {% if entry.award %}
-        <a class="award btn btn-sm z-depth-0" role="button">
-          {%- if entry.award_name %}{{ translations.labels[entry.award_name] | default: entry.award_name }}{% else %}Award{% endif -%}
-        </a>
-      {% endif %}
+      {% for field in award_fields %}
+        {% if entry[field] %}
+          {% assign name_field = field | append: '_name' %}
+          {% assign award_name = entry[name_field] | default: 'Award' %}
+          <a class="award btn btn-sm z-depth-0" role="button" aria-controls="{{ entry.key }}-{{ field }}">
+            {{- translations.labels[award_name] | default: award_name -}}
+          </a>
+        {% endif %}
+      {% endfor %}
       {% if entry.abstract %}
         <a class="abstract btn btn-sm z-depth-0" role="button">Abs</a>
       {% endif %}
@@ -341,13 +346,14 @@
       {% endif %}
     {% endif %}
 
-    {% if entry.award %}
-      <!-- Hidden Award block -->
-      <div class="award hidden d-print-inline">
-        {% assign award = entry.award | strip %}
-        <p>{{ translations.labels[award] | default: entry.award | markdownify }}</p>
-      </div>
-    {% endif %}
+    {% for field in award_fields %}
+      {% if entry[field] %}
+        <div id="{{ entry.key }}-{{ field }}" class="award hidden d-print-inline">
+          {% assign award = entry[field] | strip %}
+          {{ translations.labels[award] | default: award | markdownify }}
+        </div>
+      {% endif %}
+    {% endfor %}
 
     {% if entry.abstract %}
       <!-- Hidden abstract block -->

@@ -349,6 +349,8 @@ filtered_bibtex_keywords:
   [
     abbr,
     abstract,
+    additional_award,
+    additional_award_name,
     additional_info,
     altmetric,
     annotation,

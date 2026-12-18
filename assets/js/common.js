@@ -6,9 +6,9 @@ $(document).ready(function () {
     $(this).parent().parent().find(".bibtex.hidden.open").toggleClass("open");
   });
   $("a.award").click(function () {
-    $(this).parent().parent().find(".abstract.hidden.open").toggleClass("open");
-    $(this).parent().parent().find(".award.hidden").toggleClass("open");
-    $(this).parent().parent().find(".bibtex.hidden.open").toggleClass("open");
+    const panel = document.getElementById(this.getAttribute("aria-controls"));
+    $(this).parent().siblings(".award.hidden, .abstract.hidden, .bibtex.hidden").not(panel).removeClass("open");
+    $(panel).toggleClass("open");
   });
   $("a.bibtex").click(function () {
     $(this).parent().parent().find(".abstract.hidden.open").toggleClass("open");
